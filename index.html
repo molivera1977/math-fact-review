@@ -661,6 +661,7 @@
 
 <script src="share.js?v=9"></script>
 <script src="assign.js?v=11-teacher"></script>
+<script src="outbox.js?v=1"></script>
 <script>
     // A refresh opens at the top of the page (Marcos 12/10, a picture of a refreshed page cut off at the top: "when i
     // refresh, why is it starting there … im referring to the spot on the page"; 12/11 "Yes, all 38"). Chrome otherwise
@@ -1233,6 +1234,7 @@
         ui.historyList.innerHTML = '<p style="text-align: center; color: #bbb; font-style: italic;">No practice yet today.</p>';
         document.getElementById('history-section').classList.add('hidden');   // shows after their first practice
         assignCheck(name);   // an assignment from Mr. O shows first (assign.js)
+        if (window.FactsOutbox) FactsOutbox.check(name, SHEET_URL);   // 📮 a practice save that never landed goes again (outbox.js)
     }
 
     // A guest's ▶ Start (share.js names it 🎒 Start as a student guest): no name, no number, nothing saved
@@ -1460,10 +1462,7 @@
         if (correct + wrong === 0) return;
         if (done) { session.sent = true; factsPauseClock(); }
         const total = correct + wrong;
-        fetch(SHEET_URL, {
-            method: 'POST', mode: 'no-cors', keepalive: true,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+        const body = {
                 action:         'submit',
                 game:           session.game,
                 sessionId:      session.id,
@@ -1480,8 +1479,14 @@
                 // every fact answered, right and wrong (Marcos 10/27: "yes, track the right ones too") — the sheet's
                 // events column; the dashboard's 🔁 Second Chance drops a fact a student has since gotten right
                 events:         JSON.stringify({ v: 1, facts: session.tally, log: session.log || [] })
-            })
+        };
+        fetch(SHEET_URL, {
+            method: 'POST', mode: 'no-cors', keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
         }).catch(() => {});
+        // 📮 kept on this device until the sheet is seen to have it; sent again if it never landed (outbox.js, 12/11)
+        if (window.FactsOutbox) FactsOutbox.keep(body);
     }
 
     // Closing the tab mid-practice still saves what they did.
