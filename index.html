@@ -662,6 +662,10 @@
 <script src="share.js?v=9"></script>
 <script src="assign.js?v=11-teacher"></script>
 <script>
+    // A refresh opens at the top of the page (Marcos 12/10, a picture of a refreshed page cut off at the top: "when i
+    // refresh, why is it starting there … im referring to the spot on the page"; 12/11 "Yes, all 38"). Chrome otherwise
+    // puts a refreshed page back near where it was scrolled.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     // --- The three kinds of facts ---
     // Marcos 10/27: one site "so my assignments arent split amongest different sites". Until then each
     // kind was its own site; each kind still saves to the sheet tab its site used (the key), so the
