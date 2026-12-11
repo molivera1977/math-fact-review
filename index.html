@@ -660,6 +660,8 @@
 </div>
 
 <script src="share.js?v=9"></script>
+<!-- guests: How It Works = a short video (Marcos 12/11) -->
+<script src="howto-guest.js?v=1" data-start="#guest-start" data-after="#welcome-screen .student-bar" data-v="1"></script>
 <script src="assign.js?v=11-teacher"></script>
 <script src="outbox.js?v=1"></script>
 <script>
@@ -787,7 +789,7 @@
                 + (op.example ? `<div class="symbol-subtext">${op.example}</div>` : '');
             grid.appendChild(card);
         });
-        document.getElementById('sel-back').innerHTML = `⬅️ Back to ${k.backTo}<span class="btn-sub">Pick a different one. You stay signed in.</span>`;
+        document.getElementById('sel-back').innerHTML = `⬅️ Back to ${k.backTo}<span class="btn-sub">Pick a different one.${window.SHARE_MODE ? '' : ' You stay signed in.'}</span>`;
     }
 
     function chooseKind(key) {
@@ -1681,6 +1683,8 @@
             document.querySelectorAll('[onclick="signOut()"]').forEach(el => { el.style.display = 'none'; });
             document.querySelector('#login-screen .login-box').classList.add('hidden');
             document.getElementById('guest-start').classList.remove('hidden');
+            // a guest never signs in and nothing is saved: the buttons do not say so (Marcos 12/11, "fix wording")
+            document.querySelectorAll('.btn-sub').forEach(el => { el.textContent = el.textContent.replace(' You stay signed in.', '').replace(' Your practice is saved.', ''); });
             if (!(TEACH && app.teachReady())) showScreen('login');
         }
         else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();   // ← Teacher screen from a Try-it run
